@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TO_DO SPACE Project Report</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; line-height: 1.5; margin: 40px; color: #1f2937; }
+  h1, h2, h3 { color: #111827; }
+  h1 { border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
+  img { max-width: 100%; height: auto; border: 1px solid #e5e7eb; border-radius: 8px; }
+  code { background: #f3f4f6; padding: 2px 5px; border-radius: 4px; }
+  ul, ol { margin-top: 6px; }
+</style>
+</head>
+<body>
+<h1 id="to_do-space-project-report">TO_DO SPACE Project Report</h1>
+<h2 id="project-overview">1. Project Overview</h2>
+<p>TO_DO SPACE is a web-based task management application built with Node.js, Express, EJS, and MongoDB.<br />
+The system allows users to register, log in securely, manage personal todo tasks, and reset passwords using OTP verification.</p>
+<h2 id="objective">2. Objective</h2>
+<ul>
+<li>Build a simple and practical productivity website.</li>
+<li>Provide secure authentication for users.</li>
+<li>Let users create and organize personal todo lists.</li>
+<li>Add password recovery using OTP email verification.</li>
+</ul>
+<h2 id="technology-stack">3. Technology Stack</h2>
+<ul>
+<li>Frontend: EJS, HTML, CSS, JavaScript</li>
+<li>Backend: Node.js, Express.js</li>
+<li>Database: MongoDB (Mongoose ODM)</li>
+<li>Authentication/Security: bcrypt (password hashing), cookie-based session map</li>
+<li>Email Service: Nodemailer (Gmail SMTP)</li>
+</ul>
+<h2 id="key-modules">4. Key Modules</h2>
+<ol>
+<li><p>User Registration</p>
+<ul>
+<li>New users can create accounts with username, email, and password.</li>
+<li>Duplicate email and duplicate username checks are implemented.</li>
+<li>Passwords are hashed before storage.</li>
+</ul>
+</li>
+<li><p>User Login</p>
+<ul>
+<li>Users log in using email and password.</li>
+<li>Passwords are verified with bcrypt.</li>
+<li>Session cookie (<code>sessionId</code>) is generated after successful login.</li>
+</ul>
+</li>
+<li><p>Todo Management</p>
+<ul>
+<li>Add task title, optional note, priority, and due date.</li>
+<li>Mark tasks as completed or active.</li>
+<li>Delete tasks.</li>
+<li>Filter tasks by all, active, and completed.</li>
+<li>Dashboard stats: total, active, completed, due today.</li>
+</ul>
+</li>
+<li><p>Forgot Password (OTP)</p>
+<ul>
+<li>User submits registered email.</li>
+<li>OTP is generated and sent via email.</li>
+<li>OTP is validated with expiry time.</li>
+<li>User can reset password after OTP verification.</li>
+</ul>
+</li>
+</ol>
+<h2 id="database-design">5. Database Design</h2>
+<h3 id="user-collection">User Collection</h3>
+<ul>
+<li><code>username</code> (String, required)</li>
+<li><code>email</code> (String, required, unique)</li>
+<li><code>password</code> (String, hashed)</li>
+<li><code>otp</code> (String, nullable)</li>
+<li><code>otpExpiry</code> (Date, nullable)</li>
+</ul>
+<h3 id="todo-collection">Todo Collection</h3>
+<ul>
+<li><code>user</code> (ObjectId, reference to User)</li>
+<li><code>title</code> (String, required)</li>
+<li><code>note</code> (String, optional)</li>
+<li><code>priority</code> (Enum: low, medium, high)</li>
+<li><code>dueDate</code> (Date, optional)</li>
+<li><code>completed</code> (Boolean)</li>
+<li><code>createdAt</code>, <code>updatedAt</code> (timestamps)</li>
+</ul>
+<h2 id="website-screens-and-prototypes">6. Website Screens and Prototypes</h2>
+<h3 id="prototype">6.1 Prototype</h3>
+<p><img src="docs/images/prototype.png" alt="Prototype" /></p>
+<h3 id="login-page">6.2 Login Page</h3>
+<p><img src="docs/images/login-page.png" alt="Login Page" /></p>
+<h3 id="registration-page">6.3 Registration Page</h3>
+<p><img src="docs/images/registration-page.png" alt="Registration Page" /></p>
+<h3 id="todo-list-inside-website-home-dashboard">6.4 Todo List Inside Website (Home Dashboard)</h3>
+<p><img src="docs/images/todo-list-page.png" alt="Todo List Dashboard" /></p>
+<h2 id="main-routes-summary">7. Main Routes Summary</h2>
+<ul>
+<li><code>GET /</code> - Redirects to login or home based on session</li>
+<li><code>GET /registration</code> - Registration page</li>
+<li><code>POST /user_registration</code> - Create user account</li>
+<li><code>GET /login</code> - Login page</li>
+<li><code>POST /user_login</code> - Authenticate user</li>
+<li><code>GET /home</code> - Todo dashboard (protected)</li>
+<li><code>POST /todos</code> - Create new todo</li>
+<li><code>POST /todos/:id/toggle</code> - Toggle complete/incomplete</li>
+<li><code>POST /todos/:id/delete</code> - Delete todo</li>
+<li><code>POST /logout</code> - Logout</li>
+<li><code>GET /login/forgot</code> - Forgot password page</li>
+<li><code>POST /login/forgot/otp</code> - Send OTP</li>
+<li><code>POST /login/forgot/otp/verify</code> - Verify OTP</li>
+<li><code>POST /login/forgot/otp/password</code> - Reset password</li>
+</ul>
+<h2 id="security-and-validation">8. Security and Validation</h2>
+<ul>
+<li>Password hashing using bcrypt.</li>
+<li>Session handling through <code>HttpOnly</code> cookie.</li>
+<li>Access control middleware (<code>requireLogin</code>) for protected routes.</li>
+<li>OTP expiry for secure password reset.</li>
+<li>User uniqueness checks for email and username.</li>
+</ul>
+<h2 id="conclusion">9. Conclusion</h2>
+<p>TO_DO SPACE successfully provides a full user workflow: registration, login, task management, and secure password recovery.<br />
+The project demonstrates practical full-stack development using Express + MongoDB with a user-friendly interface and core productivity features.</p>
+<hr />
+<h2 id="screenshot-placement-note">10. Screenshot Placement Note</h2>
+<p>This report expects image files in:</p>
+<ul>
+<li><code>docs/images/prototype.png</code></li>
+<li><code>docs/images/login-page.png</code></li>
+<li><code>docs/images/registration-page.png</code></li>
+<li><code>docs/images/todo-list-page.png</code></li>
+</ul>
+<p>If these files are added, the images will render automatically in this report.</p>
+
+</body>
+</html>

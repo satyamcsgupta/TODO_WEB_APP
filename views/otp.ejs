@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verify OTP</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="main-card">
+      <div class="left-panel">
+        <div class="brand">TO_DO SPACE</div>
+
+        <h1>Organize your <span>tasks.</span></h1>
+
+        <p>
+          A clean and simple productivity space to manage your daily work, track
+          your goals, and stay focused.
+        </p>
+
+        <div class="bottom-text">
+          Start building better habits with your own task manager.
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <h2>Reset Password</h2>
+        <p class="sub-text">Enter the OTP sent to your registered email.</p>
+
+        <form method="post" action="/login/forgot/otp/verify">
+          <div class="input-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              name="email"
+              id="email"
+              placeholder="Enter your email"
+              value="<%= email || '' %>"
+              readonly
+              required
+            />
+          </div>
+          <div class="input-group">
+            <label for="otp">Enter OTP :</label>
+            <input type="text" name="otp" id="otp" placeholder="Enter OTP" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required />
+          </div>
+
+          <button type="submit">Submit</button>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TO_DO SPACE</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="todo-page">
+  <main class="todo-shell">
+    <header class="todo-header">
+      <div>
+        <div class="brand">TO_DO SPACE</div>
+        <h1>Hello, <%= user.username %></h1>
+        <p>Plan your work, finish the important things, and keep the day clear.</p>
+      </div>
+
+      <form method="post" action="/logout" class="logout-form">
+        <button type="submit" class="secondary-button">Logout</button>
+      </form>
+    </header>
+
+    <section class="todo-stats" aria-label="Task summary">
+      <div>
+        <strong data-stat="total"><%= stats.total %></strong>
+        <span>Total</span>
+      </div>
+      <div>
+        <strong data-stat="active"><%= stats.active %></strong>
+        <span>Active</span>
+      </div>
+      <div>
+        <strong data-stat="completed"><%= stats.completed %></strong>
+        <span>Done</span>
+      </div>
+      <div>
+        <strong data-stat="dueToday"><%= stats.dueToday %></strong>
+        <span>Due today</span>
+      </div>
+    </section>
+
+    <section class="todo-panel">
+      <form method="post" action="/todos" class="todo-form">
+        <label for="title">New task</label>
+        <div class="todo-entry">
+          <input type="text" name="title" id="title" placeholder="Write a task..." autocomplete="off" required>
+          <button type="submit">Add</button>
+        </div>
+
+        <div class="todo-options">
+          <div>
+            <label for="priority">Priority</label>
+            <select name="priority" id="priority">
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div>
+            <label for="dueDate">Due date</label>
+            <input type="date" name="dueDate" id="dueDate">
+          </div>
+        </div>
+
+        <label for="note">Note</label>
+        <textarea name="note" id="note" rows="3" placeholder="Add details if needed..."></textarea>
+      </form>
+
+      <nav class="todo-filters" aria-label="Task filters">
+        <a class="<%= activeFilter === 'all' ? 'is-active' : '' %>" href="/home">All</a>
+        <a class="<%= activeFilter === 'active' ? 'is-active' : '' %>" href="/home?filter=active">Active</a>
+        <a class="<%= activeFilter === 'completed' ? 'is-active' : '' %>" href="/home?filter=completed">Completed</a>
+      </nav>
+
+      <div class="todo-list">
+        <% if (todos.length === 0) { %>
+          <p class="empty-state">No tasks here yet.</p>
+        <% } %>
+
+        <% todos.forEach((todo) => { %>
+          <article class="todo-item priority-<%= todo.priority || 'medium' %> <%= todo.completed ? 'is-complete' : '' %>" data-todo-id="<%= todo._id %>">
+            <form method="post" action="/todos/<%= todo._id %>/toggle" data-todo-action="toggle">
+              <button type="submit" class="check-button" aria-label="Toggle task">
+                <%= todo.completed ? 'OK' : '' %>
+              </button>
+            </form>
+
+            <div class="todo-content">
+              <div class="todo-line">
+                <h2><%= todo.title %></h2>
+                <span class="priority-pill"><%= todo.priority || 'medium' %></span>
+              </div>
+
+              <% if (todo.note) { %>
+                <p><%= todo.note %></p>
+              <% } %>
+
+              <div class="todo-meta">
+                <span data-status-text><%= todo.completed ? 'Completed' : 'Active' %></span>
+                <% if (todo.dueDate) { %>
+                  <span>Due <%= todo.dueDate.toLocaleDateString('en-IN') %></span>
+                <% } %>
+              </div>
+            </div>
+
+            <form method="post" action="/todos/<%= todo._id %>/delete" data-todo-action="delete">
+              <button type="submit" class="delete-button" aria-label="Delete task">Delete</button>
+            </form>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+  </main>
+  <script src="/css/java_script/script.js"></script>
+</body>
+</html>

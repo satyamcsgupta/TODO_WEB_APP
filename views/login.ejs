@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | TO_DO SPACE</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="main-card">
+    
+    <div class="left-panel">
+      <div class="brand">TO_DO SPACE</div>
+
+      <h1>Organize your <span>tasks.</span></h1>
+
+      <p>
+        A clean and simple productivity space to manage your daily work,
+        track your goals, and stay focused.
+      </p>
+
+      <div class="bottom-text">
+        Start building better habits with your own task manager.
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <h2>Welcome Back</h2>
+      <p class="sub-text">Login to continue managing your tasks.</p>
+
+      <form method="post" action="/user_login">
+        
+
+        <div class="input-group">
+          <label for="email">Email</label>
+          <input type="email" name="email" id="email" placeholder="Enter your email" autocomplete="email" required>
+        </div>
+
+        <div class="input-group">
+          <label for="password">Password</label>
+          <input type="password" name="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+        </div>
+
+        <button type="submit">Login</button>
+      </form>
+
+      <p class="login-text">
+        New here? <a href="/registration">Create account</a>
+         <br>
+        <a href="/login/forgot">Forgot Password?</a>
+      </p>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forgot Password</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="main-card">
+    
+    <div class="left-panel">
+      <div class="brand">TO_DO SPACE</div>
+
+      <h1>Organize your <span>tasks.</span></h1>
+
+      <p>
+        A clean and simple productivity space to manage your daily work,
+        track your goals, and stay focused.
+      </p>
+
+      <div class="bottom-text">
+        Start building better habits with your own task manager.
+      </div>
+    </div>
+
+    <div class="right-panel">
+     <h2>Forgot Password</h2>
+      <p class="sub-text">Enter your registered email to receive an OTP.</p>
+
+      <form method="post" action="/login/forgot/otp">
+        <div class="input-group">
+          <label for="email">Email</label>
+          <input type="email" name="email" id="email" placeholder="Enter your email" autocomplete="email" required>
+        </div>
+
+       <button type="submit">Send OTP</button>
+        
+      </form>
+
+      <p class="login-text">
+        Remembered it? <a href="/login">Login</a>
+      </p>
+      
+    </div>
+
+  </div>
+</body>
+</html>
