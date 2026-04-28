@@ -10,6 +10,10 @@ services:
         value: production
       - key: MONGODB_URI
         sync: false
+      - key: MONGODB_DB_NAME
+        value: todo_space_mvp
+      - key: SESSION_SECRET
+        sync: false
       - key: EMAIL_USER
         sync: false
       - key: EMAIL_PASS

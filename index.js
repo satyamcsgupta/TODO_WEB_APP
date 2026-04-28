@@ -1,30 +1,17 @@
 const express = require("express");
-const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const loadEnvFile = require("./config/loadEnv");
 
-const envPath = path.join(__dirname, ".env");
-if (fs.existsSync(envPath)) {
-  const envContent = fs.readFileSync(envPath, "utf8");
-  envContent.split(/\r?\n/).forEach((line) => {
-    const trimmedLine = line.trim();
-    if (!trimmedLine || trimmedLine.startsWith("#")) return;
-
-    const separatorIndex = trimmedLine.indexOf("=");
-    if (separatorIndex === -1) return;
-
-    const key = trimmedLine.slice(0, separatorIndex).trim();
-    const value = trimmedLine.slice(separatorIndex + 1).trim().replace(/^["']|["']$/g, "");
-    if (key && !process.env[key]) {
-      process.env[key] = value;
-    }
-  });
-}
+loadEnvFile();
 
 const app = express();
 const port = process.env.PORT || 8080;
-const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI || "mongodb://127.0.0.1:27017/todo_users";
+const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI;
+const mongoDbName = process.env.MONGODB_DB_NAME || process.env.MONGO_DB_NAME || "todo_space_mvp";
 const isProduction = process.env.NODE_ENV === "production";
+const sessionSecret = process.env.SESSION_SECRET || (isProduction ? "" : "change-this-dev-session-secret-for-local-dev");
+const sessionMaxAgeMs = 24 * 60 * 60 * 1000;
 
 const mongoose = require("mongoose");
 app.set("view engine", "ejs");
@@ -69,10 +56,21 @@ const sendOtpMail = async (email, otp) => {
   });
 };
 async function main() {
-  await mongoose.connect(mongoUri);
+  if (!mongoUri || mongoUri.includes("USERNAME:PASSWORD") || mongoUri.includes("CLUSTER_URL")) {
+    throw new Error("Set MONGODB_URI to your real MongoDB Atlas connection string.");
+  }
+
+  if (isProduction && !process.env.SESSION_SECRET) {
+    throw new Error("Set SESSION_SECRET before deploying to production.");
+  }
+
+  if (sessionSecret.length < 32) {
+    console.warn("SESSION_SECRET is set, but 32+ random characters is recommended.");
+  }
+
+  await mongoose.connect(mongoUri, { dbName: mongoDbName });
 }
 const bcrypt = require("bcrypt");
-const sessions = new Map();
 
 const parseCookies = (cookieHeader = "") => {
   return cookieHeader.split(";").reduce((cookies, cookie) => {
@@ -84,14 +82,54 @@ const parseCookies = (cookieHeader = "") => {
   }, {});
 };
 
+const signSession = (payload) => {
+  return crypto.createHmac("sha256", sessionSecret).update(payload).digest("base64url");
+};
+
+const encodeSession = (userId) => {
+  const payload = Buffer.from(JSON.stringify({
+    userId: userId.toString(),
+    expiresAt: Date.now() + sessionMaxAgeMs,
+    nonce: crypto.randomBytes(12).toString("hex")
+  })).toString("base64url");
+
+  return `${payload}.${signSession(payload)}`;
+};
+
+const decodeSession = (sessionToken) => {
+  if (!sessionToken || !sessionToken.includes(".")) return null;
+
+  const [payload, signature] = sessionToken.split(".");
+  const expectedSignature = signSession(payload);
+  const providedSignature = Buffer.from(signature);
+  const expectedSignatureBuffer = Buffer.from(expectedSignature);
+
+  if (
+    providedSignature.length !== expectedSignatureBuffer.length ||
+    !crypto.timingSafeEqual(providedSignature, expectedSignatureBuffer)
+  ) {
+    return null;
+  }
+
+  try {
+    const session = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!session.userId || !session.expiresAt || session.expiresAt < Date.now()) {
+      return null;
+    }
+
+    return session.userId;
+  } catch (err) {
+    return null;
+  }
+};
+
 const createSession = (res, userId) => {
-  const sessionId = crypto.randomBytes(24).toString("hex");
-  sessions.set(sessionId, userId.toString());
+  const sessionToken = encodeSession(userId);
   const cookieParts = [
-    `sessionId=${sessionId}`,
+    `sessionId=${encodeURIComponent(sessionToken)}`,
     "HttpOnly",
     "Path=/",
-    "Max-Age=86400",
+    `Max-Age=${sessionMaxAgeMs / 1000}`,
     "SameSite=Lax"
   ];
 
@@ -104,7 +142,7 @@ const createSession = (res, userId) => {
 
 const getLoggedInUserId = (req) => {
   const cookies = parseCookies(req.headers.cookie);
-  return sessions.get(cookies.sessionId);
+  return decodeSession(cookies.sessionId);
 };
 
 const requireLogin = (req, res, next) => {
@@ -343,11 +381,6 @@ app.post("/todos/:id/delete", requireLogin, async (req, res) => {
 })
 
 app.post("/logout", (req, res) => {
-  const cookies = parseCookies(req.headers.cookie);
-  if (cookies.sessionId) {
-    sessions.delete(cookies.sessionId);
-  }
-
   const cookieParts = ["sessionId=", "HttpOnly", "Path=/", "Max-Age=0", "SameSite=Lax"];
   if (isProduction) {
     cookieParts.push("Secure");
@@ -421,7 +454,7 @@ app.post("/login/forgot/otp/password", async (req,res)=>{
 })
 main()
   .then(() => {
-    console.log("MongoDB connected successfully");
+    console.log(`MongoDB connected successfully to database: ${mongoDbName}`);
     app.listen(port, () => {
       console.log(`App is live on port ${port}`);
     });
